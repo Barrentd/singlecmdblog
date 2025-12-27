@@ -31,7 +31,7 @@ except ImportError:
 
 # ===================== CLI =====================
 def parse_args():
-    p = argparse.ArgumentParser(description="Singlecmdblog static generator")
+    p = argparse.ArgumentParser(description="SingleCmdBlog - A lightweight static blog generator")
     p.add_argument("--content", default="content", help="content directory (markdown)")
     p.add_argument("--public",  default="public",  help="static assets dir served at /assets/")
     p.add_argument("--out",     default="build",   help="output directory")
@@ -45,6 +45,9 @@ def parse_args():
     p.add_argument("--webp-quality", type=int, default=85, help="qualité WebP (1-100, défaut: 85)")
     p.add_argument("--keep-originals", action="store_true", help="conserver les images originales en plus des WebP")
     p.add_argument("--no-webp", action="store_true", help="désactiver la conversion WebP")
+    p.add_argument("--clean", action="store_true", help="clean output directory before building")
+    p.add_argument("-v", "--verbose", action="store_true", help="enable verbose output")
+    p.add_argument("--include-drafts", action="store_true", help="include draft posts in the build")
     return p.parse_args()
 
 # ===================== Markdown engines =====================
@@ -260,6 +263,9 @@ def build_presentation_section(presentation_config: dict, base_url: str) -> str:
     # Photo (sera affichée en premier visuellement grâce à l'ordre CSS)
     if photo_url:
         html_parts.append(f'<img src="{html.escape(photo_url)}" alt="Photo de profil" class="presentation-photo" loading="lazy">')
+    else:
+        # Placeholder avec icône utilisateur
+        html_parts.append('<div class="presentation-photo-placeholder"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M12 12c2.7 0 5-2.3 5-5s-2.3-5-5-5-5 2.3-5 5 2.3 5 5 5zm0 2c-3.3 0-10 1.7-10 5v3h20v-3c0-3.3-6.7-5-10-5z"/></svg></div>')
     
     # Titre de présentation (sous le h1 principal)
     if title:
@@ -333,8 +339,10 @@ def render_page(doc_title:str, body_html:str, site_title:str, base_url:str, pale
     <main>
         <header>{header_content}</header>
         {body_html}
-        <footer></footer>
     </main>
+    <footer>
+        <p>Powered by <a href="https://github.com/barrentd/singlecmdblog" target="_blank" rel="noopener">SingleCmdBlog</a></p>
+    </footer>
     <script src=https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/highlight.min.js></script>
     <script>hljs.highlightAll();</script>
     <script>{HLJS_JS}</script>
@@ -388,7 +396,7 @@ def excerpt_from_md(md:str, limit:int=160)->str:
         return (txt[:limit]+"…") if len(txt)>limit else txt
     return ""
 
-def collect_entries(content_dir:Path):
+def collect_entries(content_dir:Path, include_drafts:bool=False):
     posts, pages = [], {}
     for f in sorted(content_dir.glob("*.md")):
 
@@ -398,6 +406,12 @@ def collect_entries(content_dir:Path):
 
         raw=f.read_text(encoding="utf-8").strip()
         meta, body = parse_front_matter(raw)
+
+        # Check for draft
+        is_draft = str(meta.get("draft", "")).lower() in ("true", "1", "yes")
+        if is_draft and not include_drafts:
+            print(f"[SKIP] Draft: {f.name}")
+            continue
         title = meta.get("title") or (body.splitlines()[0].lstrip("# ").strip() if body else f.stem) or f.stem
         subtitle = meta.get("subtitle", "")
         page_kind=(meta.get("page") or "").lower()
@@ -416,7 +430,7 @@ def collect_entries(content_dir:Path):
                  "categories":cats,"categories_slug":[slugify(c) for c in cats],
                  "excerpt":excerpt_from_md(body),"date_obj":date_obj,"date_str":date_str,
                  "thumbnail":thumbnail,"thumbnail_on_article":thumbnail_on_article,
-                 "min_read":min_read,"author":author}
+                 "min_read":min_read,"author":author,"draft":is_draft}
         if is_page:
             pages[f.stem.lower()] = entry
         else:
@@ -798,6 +812,16 @@ def build(args):
     content_dir=root/args.content
     public_dir=root/args.public
     out_dir=root/args.out
+
+    # Clean output directory if requested
+    if args.clean and out_dir.exists():
+        shutil.rmtree(out_dir)
+        print(f"[CLEAN] Removed {out_dir}")
+
+    if args.verbose:
+        print(f"[INFO] Content: {content_dir}")
+        print(f"[INFO] Public: {public_dir}")
+        print(f"[INFO] Output: {out_dir}")
     site=read_site(root/args.site)
     site_description = site.get("description", "")
     site_title = site.get("title", "singlecmdblog")
@@ -857,8 +881,11 @@ def build(args):
             # Ne pas créer le fichier automatiquement
             theme_css_url = None
 
-    posts, pages = collect_entries(content_dir)
+    posts, pages = collect_entries(content_dir, include_drafts=args.include_drafts)
     posts.sort(key=lambda p:p["date_obj"], reverse=True)
+
+    if args.verbose:
+        print(f"[INFO] Found {len(posts)} posts and {len(pages)} pages")
 
     # categories
     cat_map={}
