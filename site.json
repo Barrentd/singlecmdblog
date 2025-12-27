@@ -7,23 +7,42 @@
   "favicon": "assets/favicon.ico",
   "defaultThumbnail": "assets/default-thumb.webp",
   "theme": "",
+
   "robotsTxt": {
     "userAgent": "*",
     "allow": "/",
     "disallow": ["/admin/", "/private/"],
     "sitemap": true
   },
+
   "social": {
     "github": "https://github.com/barrentd",
     "twitter": "https://twitter.com",
     "linkedin": "https://linkedin.com"
   },
+
   "presentation": {
     "enabled": true,
     "title": "Welcome to my blog",
     "text": "Discover my articles on web development, technology and my personal reflections. I share here my experiences and learnings.",
     "photo": "assets/profile.webp"
   },
+
+  "pagination": {
+    "enabled": false,
+    "postsPerPage": 10
+  },
+
+  "search": {
+    "enabled": false,
+    "placeholder": "Search posts..."
+  },
+
+  "rss": {
+    "enabled": true,
+    "maxItems": 20
+  },
+
   "webp": {
     "enabled": true,
     "quality": 85,
