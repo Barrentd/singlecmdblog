@@ -3,6 +3,41 @@ build/
 dist/
 out/
 
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg
+*.egg-info/
+.eggs/
+*.manifest
+*.spec
+
+# Virtual environments
+venv/
+ENV/
+env/
+.venv/
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+.nox/
+coverage.xml
+*.cover
+*.py,cover
+.hypothesis/
+
+# Type checking
+.mypy_cache/
+.dmypy.json
+dmypy.json
+.pytype/
+
 # Backup files
 *.old
 *.bak
@@ -24,6 +59,8 @@ content/*.md
 .idea/
 *.swp
 *.swo
+*.sublime-project
+*.sublime-workspace
 
 # OS generated files
 .DS_Store
@@ -42,4 +79,15 @@ logs/
 tmp/
 temp/
 
+# Project specific
 todo.md
+.claude
+.ansible
+
+# Jupyter Notebooks
+.ipynb_checkpoints/
+
+# Distribution / packaging
+pip-wheel-metadata/
+share/python-wheels/
+MANIFEST

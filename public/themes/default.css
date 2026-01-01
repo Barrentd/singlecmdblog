@@ -282,10 +282,29 @@ hr {
     margin: 12px 0
 }
 
+/* Footer */
 footer {
-    margin-top: 16px;
-    font-size: .85rem;
-    opacity: .7
+    margin-top: 3rem;
+    padding: 1.5rem 0;
+    border-top: 1px solid var(--card-border);
+    text-align: center;
+    font-size: .8rem;
+    color: var(--muted);
+}
+
+footer p {
+    margin: 0;
+}
+
+footer a {
+    color: var(--muted);
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+footer a:hover {
+    color: var(--link);
+    text-decoration: underline;
 }
 
 /* chips for categories */
@@ -601,7 +620,24 @@ html[data-theme=light] .social-icon {
     object-fit: cover;
     margin: 0;
     display: block;
-    border: 3px solid var(--bg);
+    border: 3px solid var(--card-border);
+}
+
+.presentation-photo-placeholder {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    background: var(--card);
+    border: 3px solid var(--card-border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--muted);
+}
+
+.presentation-photo-placeholder svg {
+    width: 60px;
+    height: 60px;
 }
 
 .presentation-title {
@@ -647,16 +683,22 @@ header h1 {
 }
 
 @media (max-width: 600px) {
-    .presentation-photo {
+    .presentation-photo,
+    .presentation-photo-placeholder {
         width: 100px;
         height: 100px;
     }
-    
+
+    .presentation-photo-placeholder svg {
+        width: 50px;
+        height: 50px;
+    }
+
     .presentation-text {
         font-size: 0.9rem;
         max-width: 100%;
     }
-    
+
     .presentation-title {
         font-size: clamp(16px, 3vw, 20px);
     }

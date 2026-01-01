@@ -1,0 +1,13 @@
+# Locked dependencies for reproducible builds
+# Generated for SingleCmdBlog v2.0.0
+# Python 3.10+
+
+# Core markdown processing
+Markdown==3.6
+pymdown-extensions==10.7
+
+# Image processing
+Pillow==10.4.0
+
+# Transitive dependencies
+pyyaml==6.0.1
